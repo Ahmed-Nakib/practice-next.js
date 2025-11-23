@@ -1,25 +1,11 @@
 import mongoose from "mongoose";
 
-type ConnectionObject = {
-  isConnected?: number;
+const MONGODB_URL = process.env.MONGODB_URI as string;
+
+if (!MONGODB_URL) throw new Error("Please define MONGODB_URL in .env");
+
+export const connectDB = async () => {
+  if (mongoose.connection.readyState === 1) return;
+  await mongoose.connect(MONGODB_URL);
+  console.log("MongoDB Connected");
 };
-
-const connection: ConnectionObject = {};
-
-export async function connectDB() {
-  if (connection.isConnected) {
-    console.log("Already connected to MongoDB");
-    return;
-  }
-
-  try {
-    const db = await mongoose.connect(process.env.MONGODB_URL as string);
-
-    connection.isConnected = db.connections[0].readyState;
-
-    console.log("MongoDB Connected:", db.connection.host);
-  } catch (error) {
-    console.error("MongoDB Connection Failed:", error);
-    process.exit(1);
-  }
-}
